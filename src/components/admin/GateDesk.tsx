@@ -18,6 +18,8 @@ export type GateRow = {
   source: "application" | "returning" | "walk-in";
   /** An approved application or a child added at the gate. A returning camper is not expected. */
   expected: boolean;
+  /** Application state; pending and correction applications are visible for review but are not approved. */
+  applicationStatus?: "Pending review" | "Approved" | "Needs correction" | "Declined";
   /** The year a returning camper last came. */
   year?: number;
   photos?: "Yes" | "No";
@@ -40,13 +42,14 @@ export type GateRow = {
 const views = [
   ["all", "Everyone"],
   ["waiting", "Not arrived"],
+  ["review", "Needs review"],
   ["here", "At camp"],
   ["gone", "Collected"],
   ["past", "Previous campers"],
 ] as const;
 type View = (typeof views)[number][0];
 
-const sourceLabel = { application: "Approved application", returning: "Came to this camp before", "walk-in": "Walk-in" } as const;
+const sourceLabel = { application: "Camp application", returning: "Came to this camp before", "walk-in": "Walk-in" } as const;
 
 type Mode = { kind: "in" | "out" | "undo"; key: string } | { kind: "walkin" } | null;
 
@@ -92,17 +95,18 @@ export function GateDesk({ eventId, date, rows, canSeePhones, keeper }: { eventI
     here: rows.filter((r) => r.state?.status === "in").length,
     gone: rows.filter((r) => r.state?.status === "out").length,
   };
-  const past = rows.filter((r) => !r.expected);
+  const past = rows.filter((r) => !r.expected && !r.applicationStatus);
+  const review = rows.filter((r) => r.applicationStatus === "Pending review" || r.applicationStatus === "Needs correction");
   const unregistered = past.filter((r) => r.state).length;
-  const count: Record<View, number> = { all: expected.length + unregistered, waiting: stat.waiting, here: stat.here, gone: stat.gone, past: past.length };
+  const count: Record<View, number> = { all: expected.length + review.length + unregistered, waiting: stat.waiting, review: review.length, here: stat.here, gone: stat.gone, past: past.length };
   const needle = q.trim().toLowerCase();
 
   const list = useMemo(
     () =>
       rows.filter((r) => {
         const hit = !needle || r.name.toLowerCase().includes(needle) || (r.guardian ?? "").toLowerCase().includes(needle);
-        // Children who only came in an earlier year appear when someone searches or opens their own tab, never in the plain list.
-        const fit = view === "past" ? !r.expected : view === "all" ? r.expected || Boolean(r.state) || Boolean(needle) : view === "waiting" ? r.expected && !r.state : view === "here" ? r.state?.status === "in" : r.state?.status === "out";
+        // Previous campers appear only on their tab or in search. Review applications stay distinct from the approved waiting list.
+        const fit = view === "past" ? !r.expected && !r.applicationStatus : view === "all" ? r.expected || r.applicationStatus === "Pending review" || r.applicationStatus === "Needs correction" || Boolean(r.state) || Boolean(needle) : view === "waiting" ? r.expected && !r.state : view === "review" ? (r.applicationStatus === "Pending review" || r.applicationStatus === "Needs correction") : view === "here" ? r.state?.status === "in" : r.state?.status === "out";
         return hit && fit;
       }),
     [rows, needle, view],
@@ -189,6 +193,8 @@ export function GateDesk({ eventId, date, rows, canSeePhones, keeper }: { eventI
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[1.1rem] font-bold leading-snug">
                     <span>{r.name}{r.age ? <span className="font-normal text-muted"> · age {r.age}</span> : null}</span>
                     {r.photos === "No" && <Chip tone="warn">No photos</Chip>}
+                    {r.applicationStatus === "Pending review" && <Chip tone="warn">Awaiting review</Chip>}
+                    {r.applicationStatus === "Needs correction" && <Chip tone="warn">Needs correction</Chip>}
                     {s?.medication && <Chip tone="warn">Medicine handed in</Chip>}
                     {r.removed && <Chip tone="warn">Application is now {r.removed}</Chip>}
                     {r.unpaid && <Chip>Payment not checked</Chip>}
@@ -212,7 +218,7 @@ export function GateDesk({ eventId, date, rows, canSeePhones, keeper }: { eventI
                   )}
                 </div>
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className="mr-1 min-w-24 text-right">{!s ? <Chip>{r.expected ? "Not arrived" : "Not registered"}</Chip> : s.status === "in" ? <Chip tone="ok">At camp</Chip> : <Chip tone="new">Collected</Chip>}</span>
+                  <span className="mr-1 min-w-24 text-right">{!s ? <Chip>{r.applicationStatus === "Pending review" ? "Awaiting review" : r.applicationStatus === "Needs correction" ? "Needs correction" : r.expected ? "Not arrived" : "Not registered"}</Chip> : s.status === "in" ? <Chip tone="ok">At camp</Chip> : <Chip tone="new">Collected</Chip>}</span>
                   {!s && <button type="button" className={`${btnClass.purple} !min-h-12 !px-6`} onClick={() => setMode({ kind: "in", key: r.key })}>Check in<span className="sr-only"> {r.name}</span></button>}
                   {s?.status === "in" && <button type="button" className={`${btnClass.secondary} !min-h-12 !px-6`} onClick={() => setMode({ kind: "out", key: r.key })}>Sign out<span className="sr-only"> {r.name}</span></button>}
                   {s && <button type="button" className={`${btnClass.ghost} !min-h-12`} onClick={() => setMode({ kind: "undo", key: r.key })}>Correct<span className="sr-only"> a mistake for {r.name}</span></button>}
@@ -243,6 +249,7 @@ function Submit({ form, pending, children, disabled }: { form: string; pending: 
 
 function CheckInSheet({ row, pending, onClose, onSubmit }: { row: GateRow; pending: boolean; onClose: () => void; onSubmit: (f: Record<string, string>) => void }) {
   const returning = row.source === "returning";
+  const needsReview = row.applicationStatus === "Pending review" || row.applicationStatus === "Needs correction";
   return (
     <RecordSheet
       open
@@ -264,6 +271,13 @@ function CheckInSheet({ row, pending, onClose, onSubmit }: { row: GateRow; pendi
           {row.age ? <span className="font-semibold">Age {row.age}</span> : null}
           {photoNote(row.photos)}
         </div>
+        {needsReview && (
+          <div role="note" className="border-l-4 border-gold bg-paper-2 px-4 py-3">
+            <p className="font-bold">{row.applicationStatus === "Pending review" ? "Application awaiting review" : "Application needs correction"}</p>
+            <p className="mt-1 text-[0.95rem]">Confirm the parent or guardian wants the camper to attend. This records arrival only; it does not approve the application. The camp office still needs to review it.</p>
+            <label className="f-choice mt-3"><input type="checkbox" name="confirmed" value="yes" required /><span className="font-semibold leading-snug">I confirmed with the parent or guardian</span></label>
+          </div>
+        )}
         {returning && (
           <div role="note" className="border-l-4 border-gold bg-paper-2 px-4 py-3">
             <p className="font-bold">Not registered for this camp</p>

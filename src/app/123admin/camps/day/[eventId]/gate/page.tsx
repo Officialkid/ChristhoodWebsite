@@ -55,6 +55,7 @@ export default async function GatePage({ params, searchParams }: { params: Promi
       guardian: p.guardian,
       source: p.source,
       expected: p.expected,
+      applicationStatus: p.applicationStatus,
       year: p.year,
       photos: p.photos,
       lookedAfter: given.find((g) => g.eventId === eventId && g.id === p.key)?.userName,
