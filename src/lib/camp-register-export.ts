@@ -41,7 +41,7 @@ export function makeRegisterXlsx(rows: string[][], title: string, subtitle: stri
     '<mergeCells count="2"><mergeCell ref="A1:' + lastCol + '1"/><mergeCell ref="A2:' + lastCol + '2"/></mergeCells>' +
     '<autoFilter ref="A4:' + lastCol + lastRow + '"/><printOptions horizontalCentered="1"/>' +
     '<pageMargins left="0.25" right="0.25" top="0.45" bottom="0.45" header="0.2" footer="0.2"/>' +
-    '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0" r:id="rId1"/>' +
+    '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>' +
     '<headerFooter><oddFooter>&amp;CChristhood Ministries • Camp register • Page &amp;P of &amp;N</oddFooter></headerFooter></worksheet>';
   const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
@@ -70,7 +70,7 @@ export function makeRegisterXlsx(rows: string[][], title: string, subtitle: stri
 
 const pdfSafe = (value: unknown) => String(value ?? "").normalize("NFKD")
   .replace(/[\u0300-\u036f]/g, "")
-  .replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, "-").replace(/•/g, "-")
+  .replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, "-").replace(/•/g, "-").replace(/·/g, " | ")
   .replace(/[^\x20-\x7E]/g, "?");
 const pdfEsc = (value: unknown) => pdfSafe(value).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
 const wrap = (value: unknown, limit: number) => {
