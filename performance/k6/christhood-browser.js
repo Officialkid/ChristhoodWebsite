@@ -27,15 +27,16 @@ export const options = {
 };
 
 export default async function () {
+  const page = await browser.newPage();
+  await page.setViewportSize({ width: 390, height: 844 });
+
   for (const path of paths) {
-    const page = await browser.newPage();
     const started = Date.now();
     let status = 0;
     let title = '';
     let timing = {};
     let failure = '';
     try {
-      await page.setViewportSize({ width: 390, height: 844 });
       const response = await page.goto(base + path, { waitUntil: 'load', timeout: 45000 });
       status = response ? response.status() : 0;
       title = await page.title();
@@ -53,12 +54,14 @@ export default async function () {
     } catch (error) {
       failure = String(error).slice(0, 240);
     }
+
     const elapsed = Date.now() - started;
     navigationMs.add(elapsed, { path });
     if (timing.ttfb) ttfbMs.add(timing.ttfb, { path });
     if (timing.fcp) fcpMs.add(timing.fcp, { path });
     check(status, { 'page returned HTTP 2xx/3xx': (code) => code >= 200 && code < 400 });
     console.log(JSON.stringify({ path, status, totalMs: elapsed, ...timing, title, error: failure || undefined }));
-    await page.close();
   }
+
+  await page.close();
 }
