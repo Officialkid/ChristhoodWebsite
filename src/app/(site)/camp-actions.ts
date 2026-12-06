@@ -82,7 +82,9 @@ export async function submitCampApplication(_prev: FormState, fd: FormData): Pro
   const event = (await getEvents()).find((e) => e.id === clean(fd.get("eventId"), 120));
   const eventStart = event ? Date.parse(event.start) : NaN;
   const eventEnd = event ? Date.parse(event.end ?? event.start) : NaN;
-  if (!event || event.category !== "camp" || !event.registrationOpen || !Number.isFinite(eventStart) || !Number.isFinite(eventEnd) || eventEnd < Date.now() || eventStart <= Date.now()) {
+  const started = eventStart <= Date.now();
+  const lateApplicationsAllowed = event?.allowApplicationsDuringCamp === true;
+  if (!event || event.category !== "camp" || !event.registrationOpen || !Number.isFinite(eventStart) || !Number.isFinite(eventEnd) || eventEnd < Date.now() || (started && !lateApplicationsAllowed)) {
     return fail(`That camp is not open for applications. To bring a child to a camp that has started, ${callUs}.`, { eventId: "Choose a camp that is open." });
   }
 

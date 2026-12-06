@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveEvent, deleteEvent } from "@/app/123admin/actions-content";
 import { DeleteButton, SaveButton, SelectField, TextArea, TextField, Toggle, useSave } from "./forms";
@@ -19,6 +20,7 @@ const categories = [
 
 export default function EventForm({ event, departments, startValue, endValue, canPickNone }: Props) {
   const router = useRouter();
+  const [category, setCategory] = useState<EventDoc["category"]>(event?.category ?? "camp");
   const { run, formRef, errors } = useSave(saveEvent, () => router.push("/123admin/events"));
   return (
     <form ref={formRef} action={run} className="grid gap-8" noValidate>
@@ -34,7 +36,7 @@ export default function EventForm({ event, departments, startValue, endValue, ca
         <TextField name="fee" label="Cost in shillings" optional type="number" min={0} step={10} inputMode="numeric" defaultValue={event?.fee} error={errors.fee} hint="Leave empty if it is free." />
       </div>
       <div className="grid gap-6 sm:grid-cols-2">
-        <SelectField name="category" label="Type" defaultValue={event?.category ?? "camp"} options={categories} error={errors.category} />
+        <SelectField name="category" label="Type" defaultValue={event?.category ?? "camp"} onChange={(e) => setCategory(e.target.value as EventDoc["category"])} options={categories} error={errors.category} />
         <SelectField
           name="department"
           label="Which department looks after it?"
@@ -51,6 +53,15 @@ export default function EventForm({ event, departments, startValue, endValue, ca
         <Toggle name="registrationOpen" label="People can register" hint="Shows the Register button." defaultChecked={event?.registrationOpen ?? true} />
         <TextField name="registerHref" label="Where Register goes" optional defaultValue={event?.registerHref} error={errors.registerHref} hint="/events/register for camps, /programmes/branch/register for Branch, or a full https:// link." />
       </div>
+      {category === "camp" && (
+        <section className="border-t border-rule pt-6">
+          <h2 className="text-lg font-bold">During-camp applications</h2>
+          <p className="mt-2 max-w-[65ch] text-muted">For a camp that has started, this lets parents apply until the end date. “People can register” must also stay on.</p>
+          <div className="mt-4">
+            <Toggle name="allowApplicationsDuringCamp" label="Allow applications while camp is under way" hint="Applications close automatically when the camp ends." defaultChecked={event?.allowApplicationsDuringCamp ?? false} />
+          </div>
+        </section>
+      )}
       <div className="a-bar">
         <SaveButton>{event ? "Save event" : "Add event"}</SaveButton>
         <LinkButton href="/123admin/events" variant="ghost">Cancel</LinkButton>
