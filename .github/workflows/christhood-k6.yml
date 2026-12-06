@@ -1,0 +1,41 @@
+name: Christhood k6 performance diagnostic
+
+on:
+  push:
+    branches:
+      - codex/christhood-k6-diagnostic
+    paths:
+      - performance/k6/**
+      - .github/workflows/christhood-k6.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out diagnostic branch
+        uses: actions/checkout@v4
+
+      - name: Install k6 and Chromium
+        uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: 1.8.3
+          browser: true
+
+      - name: Measure public pages on mobile viewport
+        run: k6 run --summary-export=performance-summary.json performance/k6/christhood-browser.js
+        env:
+          K6_BROWSER_HEADLESS: 'true'
+
+      - name: Save k6 summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: christhood-k6-performance-summary
+          path: performance-summary.json
+          if-no-files-found: ignore
+          retention-days: 7
