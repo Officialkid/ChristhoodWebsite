@@ -84,6 +84,7 @@ export async function saveEvent(_p: Result, fd: FormData): Promise<Result> {
       image: photoRef(text(fd, "image", 500)),
       details: text(fd, "details", 3000) || undefined,
       registrationOpen: fd.get("registrationOpen") === "yes",
+      allowApplicationsDuringCamp: category === "camp" && fd.get("allowApplicationsDuringCamp") === "yes",
       registerHref: href || undefined,
       department,
     };

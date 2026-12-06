@@ -49,6 +49,8 @@ export type EventDoc = {
   image?: string;
   details?: string;
   registrationOpen: boolean;
+  /** Lets parents apply after the camp starts, until its end date. Registration must still be open. */
+  allowApplicationsDuringCamp?: boolean;
   registerHref?: string;
   /** The most children a camp takes. Applications stop when this many are waiting or approved. Empty means no limit. */
   capacity?: number;
