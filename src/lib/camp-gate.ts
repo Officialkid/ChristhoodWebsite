@@ -1,8 +1,8 @@
 import "server-only";
 import { unseal } from "./crypto";
-import { approvedFor, campApplications, photoRule } from "./camp-day";
+import { campApplications, photoRule } from "./camp-day";
 import { collection } from "./store";
-import type { Camper, CamperSealed, CampArrival, CampWalkIn } from "./types";
+import type { Camper, CamperSealed, CampArrival, CampWalkIn, CampAppStatus } from "./types";
 
 /**
  * The gate desk: who is expected at a camp each morning (approved applications and children added at the gate), and the
@@ -39,6 +39,8 @@ export type GatePerson = {
   photos?: "Yes" | "No";
   /** The application was approved and has since been changed. The child is still at camp, so the gate keeps them on the list until they are collected. */
   removed?: string;
+  /** The current application state. Pending and correction cases can be found at the gate, but remain unapproved. */
+  applicationStatus?: CampAppStatus;
   /** An approved application whose payment the office has not checked. */
   unpaid?: boolean;
 };
@@ -71,15 +73,18 @@ async function returningFor(event: { id: string; department?: string; title?: st
 
 /** The gate list for a camp: expected children first in the data, plus previous campers so they can be found. `details` opens the sealed guardian and phone of returning campers. */
 export async function gateRoster(event: { id: string; start: string; department?: string; title?: string }, details = true): Promise<GatePerson[]> {
-  const [apps, walk, arrivals, every] = await Promise.all([approvedFor(event.id), campWalkIns.list().catch(() => []), campArrivals.list().catch(() => []), campApplications.list().catch(() => [])]);
+  const [every, walk, arrivals] = await Promise.all([campApplications.list().catch(() => []), campWalkIns.list().catch(() => []), campArrivals.list().catch(() => [])]);
+  // Approved, pending-review and correction applications are searchable at the gate. Declined applications are not eligible.
+  const apps = every.filter((a) => a.eventId === event.id && (a.status === "Approved" || a.status === "Pending review" || a.status === "Needs correction"));
   // A child who is at camp right now must stay on the list even if the application was changed or removed after they arrived.
   const onSite = new Set(arrivals.filter((a) => a.eventId === event.id && a.status === "in").map((a) => a.key));
-  const stranded = every.filter((a) => a.eventId === event.id && a.status !== "Approved" && onSite.has(a.id));
+  const eligibleIds = new Set(apps.map((a) => a.id));
+  const stranded = every.filter((a) => a.eventId === event.id && !eligibleIds.has(a.id) && onSite.has(a.id));
   const here = walk.filter((x) => x.eventId === event.id);
   const taken = new Set([...apps.map((a) => same(a.childName)), ...stranded.map((a) => same(a.childName)), ...here.map((w) => same(w.name))]);
   const back = await returningFor(event, taken);
-  const people: GatePerson[] = await Promise.all(apps.map(async (a) => ({ key: a.id, name: a.childName, age: a.ageAtCamp, guardian: a.guardian, phone: a.phone, source: "application" as const, expected: true, unpaid: !a.paymentVerified, photos: details ? await photoRule(a) : undefined })));
-  for (const a of stranded) people.push({ key: a.id, name: a.childName, age: a.ageAtCamp, guardian: a.guardian, phone: a.phone, source: "application", expected: true, removed: a.status });
+  const people: GatePerson[] = await Promise.all(apps.map(async (a) => ({ key: a.id, name: a.childName, age: a.ageAtCamp, guardian: a.guardian, phone: details ? a.phone : undefined, source: "application" as const, expected: a.status === "Approved", applicationStatus: a.status, unpaid: a.status === "Approved" ? !a.paymentVerified : undefined, photos: details ? await photoRule(a) : undefined })));
+  for (const a of stranded) people.push({ key: a.id, name: a.childName, age: a.ageAtCamp, guardian: a.guardian, phone: details ? a.phone : undefined, source: "application", expected: true, removed: a.status, applicationStatus: a.status });
   for (const c of back) {
     let d: CamperSealed = {};
     if (details) {
@@ -102,7 +107,7 @@ export async function gateCount(event: { id: string; start: string; department?:
 }
 
 /** Checks that a key names a real child on this camp’s list. Returns the application when it is one. */
-export async function gateFind(event: { id: string; department?: string; title?: string }, key: string): Promise<{ name: string; source: GatePerson["source"]; applicationId?: string } | null> {
+export async function gateFind(event: { id: string; department?: string; title?: string }, key: string): Promise<{ name: string; source: GatePerson["source"]; applicationId?: string; applicationStatus?: CampAppStatus } | null> {
   if (key.startsWith("walkin:")) {
     const w = await campWalkIns.get(key.slice(7));
     return w && w.eventId === event.id ? { name: w.name, source: "walk-in" } : null;
@@ -112,8 +117,9 @@ export async function gateFind(event: { id: string; department?: string; title?:
     // A returning camper can only be received at the camp they came to before.
     return c && c.camp === campOfEvent(event) ? { name: c.name, source: "returning" } : null;
   }
-  const app = (await approvedFor(event.id)).find((a) => a.id === key);
-  return app ? { name: app.childName, source: "application", applicationId: app.id } : null;
+  const app = await campApplications.get(key);
+  if (!app || app.eventId !== event.id || (app.status !== "Approved" && app.status !== "Pending review" && app.status !== "Needs correction")) return null;
+  return { name: app.childName, source: "application", applicationId: app.id, applicationStatus: app.status };
 }
 
 /** May this person collect without an exception? Only the person who brought the child, or a name the parent gave at drop-off. */

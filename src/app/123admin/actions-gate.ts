@@ -56,8 +56,9 @@ export async function checkIn(fd: FormData): Promise<Result> {
     if (!person) return bad("That child is not on this camp's list.");
     const droppedBy = text(fd, "droppedBy", 80);
     if (droppedBy.length < 2) return bad("Write who brought the child.");
-    // A returning camper is not registered for this camp: the parent must say so at the gate.
+    // Returning and unapproved applicants need explicit guardian confirmation; checking in never approves an application.
     if (person.source === "returning" && fd.get("confirmed") !== "yes") return bad(`${person.name} is not registered for this camp. Ask the parent to confirm they are joining, and tick the box.`);
+    if ((person.applicationStatus === "Pending review" || person.applicationStatus === "Needs correction") && fd.get("confirmed") !== "yes") return bad(`${person.name} has status ${person.applicationStatus.toLowerCase()}. Confirm with the parent or guardian and tick the box; this records arrival only and does not approve the application.`);
     // One name per line (or separated by commas); the line breaks matter, so this field is not squashed like the others.
     const authorized = authorizedNames(String(fd.get("mayCollect") ?? "").slice(0, 200));
     const mayCollect = authorized.join(", ");
