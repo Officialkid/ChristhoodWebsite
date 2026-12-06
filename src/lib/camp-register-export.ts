@@ -1,5 +1,3 @@
-"use server";
-
 import { strToU8, zipSync } from "fflate";
 
 const escXml = (value: unknown) =>
@@ -112,7 +110,7 @@ export function makeRegisterPdf(rows: string[][], title: string, date: string): 
     let c = "";
     c += rect(0, 0, 842, 595, "0.985 0.981 0.991");
     c += rect(0, 515, 842, 80, "0.22 0.15 0.30");
-    c += txt(36, 562, "CHRISTHOOKD MINISTRIES", 9, "0.89 0.84 0.93");
+    c += txt(36, 562, "CHRISTHOOD MINISTRIES", 9, "0.89 0.84 0.93");
     c += txt(36, 536, "CAMP DAY REGISTER", 18, "1 1 1");
     c += txt(535, 550, title + "  |  " + date, 10, "1 1 1");
     c += txt(36, 493, "Expected: " + expected + "      At camp: " + atCamp + "      Collected: " + collected + "      Total on list: " + data.length, 9);
