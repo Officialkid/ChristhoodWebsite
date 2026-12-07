@@ -5,6 +5,7 @@ import { collection } from "@/lib/store";
 import { campAssignments, campAttendance, campDays } from "@/lib/camp-day";
 import { campArrivals, campOfEvent, gateRoster, isCampEvent } from "@/lib/camp-gate";
 import { getEvents } from "@/lib/content";
+import { makeRegisterPdf, makeRegisterXlsx } from "@/lib/camp-register-export";
 import type { CampApplication, CampSealed, Camper, CamperSealed, Prayer, Visitor } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -23,6 +24,8 @@ export async function GET(req: Request) {
   if (!user) return new Response("Please sign in.", { status: 401 });
 
   let rows: string[][];
+  let registerTitle = "";
+  let registerDate = "";
   if (kind === "guests") {
     if (!can(user, "visitors")) return new Response("No access.", { status: 403 });
     const list = (await collection<Visitor>("visitors").list()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -80,6 +83,8 @@ export async function GET(req: Request) {
     if (!campDays(event).includes(date)) return new Response("That is not a day of this camp.", { status: 400 });
     const [people, given, marks, arrivals] = await Promise.all([gateRoster(event), campAssignments.list(), campAttendance.list(), campArrivals.list()]);
     const camp = campOfEvent(event) === "jewels" ? "Jewels" : campOfEvent(event) === "teen-life" ? "Teen Life" : "Camp";
+    registerTitle = event.title;
+    registerDate = date;
     const registration = { application: "Approved application", "walk-in": "Walk-in", returning: "Previous camper, not registered" } as const;
     // A previous camper who did not come is left off: the list is for this camp's children.
     const body: string[][] = people
@@ -95,6 +100,20 @@ export async function GET(req: Request) {
   } else return new Response("Unknown list.", { status: 400 });
 
   if (kind !== "register") await log(user, "Downloaded a list", `${kind}, ${rows.length - 1} rows`);
+  if (kind === "register") {
+    const format = new URL(req.url).searchParams.get("format");
+    const fileBase = "christhood-" + registerDate + "-register";
+    if (format === "pdf") {
+      return new Response(Buffer.from(makeRegisterPdf(rows, registerTitle, registerDate)), {
+        headers: { "Content-Type": "application/pdf", "Content-Disposition": 'attachment; filename="' + fileBase + '.pdf"', "Cache-Control": "no-store" },
+      });
+    }
+    if (format === "xlsx") {
+      return new Response(Buffer.from(makeRegisterXlsx(rows, "Camp day register", registerTitle + " • " + registerDate)), {
+        headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": 'attachment; filename="' + fileBase + '.xlsx"', "Cache-Control": "no-store" },
+      });
+    }
+  }
   const csv = "﻿" + rows.map((r) => r.map(cell).join(",")).join("\r\n");
   return new Response(csv, {
     headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="christhood-${kind}-${new Date().toISOString().slice(0, 10)}.csv"`, "Cache-Control": "no-store" },
