@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Download } from "lucide-react";
+import { Download, FileSpreadsheet, FileText } from "lucide-react";
 import { ADMIN_PATH, log, requireUser } from "@/lib/auth";
 import { campAssignments, campDays, dayLabel, dayShort, pickDay, todayInNairobi } from "@/lib/camp-day";
 import { campArrivals, campWalkIns, gateRoster, isCampEvent } from "@/lib/camp-gate";
@@ -81,7 +81,21 @@ export default async function GatePage({ params, searchParams }: { params: Promi
         actions={
           <>
             <LinkButton href={root} icon="clipboard">Camp day</LinkButton>
-            {keeper && <a href={`/api/admin/export?kind=register&event=${encodeURIComponent(eventId)}&date=${date}`} className={btnClass.secondary}><Download className="size-4" aria-hidden /> Paper list for {dayShort(date)}</a>}
+            {keeper && (
+              <details className="group relative">
+                <summary className={btnClass.secondary + " list-none"}>
+                  <Download className="size-4" aria-hidden /> Paper list for {dayShort(date)}
+                </summary>
+                <div className="absolute right-0 top-full z-30 mt-2 grid min-w-56 gap-1 border border-rule bg-paper p-1 shadow-lg">
+                  <a href={`/api/admin/export?kind=register&event=${encodeURIComponent(eventId)}&date=${date}&format=pdf`} className="flex min-h-12 items-center gap-3 px-3 text-[0.95rem] font-semibold hover:bg-paper-2 focus-visible:outline-purple">
+                    <FileText className="size-4 text-purple" aria-hidden /> Download PDF
+                  </a>
+                  <a href={`/api/admin/export?kind=register&event=${encodeURIComponent(eventId)}&date=${date}&format=xlsx`} className="flex min-h-12 items-center gap-3 px-3 text-[0.95rem] font-semibold hover:bg-paper-2 focus-visible:outline-purple">
+                    <FileSpreadsheet className="size-4 text-purple" aria-hidden /> Download Excel workbook
+                  </a>
+                </div>
+              </details>
+            )}
           </>
         }
       />
