@@ -13,7 +13,17 @@ export function isRetiredPhone(value: string | null | undefined): boolean {
   return !!value && retiredPhones.includes(normal(value));
 }
 
-/** Drops any retired number from a saved phone list. */
-export function activePhones<T extends { display: string; tel: string }>(phones: T[]): T[] {
-  return phones.filter((p) => !isRetiredPhone(p.tel) && !isRetiredPhone(p.display));
+type Phone = { label: string; display: string; tel: string };
+
+/** In a saved phone list, swaps any retired number for the church's current line (keeping its label) and drops repeats. */
+export function activePhones<T extends Phone>(phones: T[], current: T): T[] {
+  const seen = new Set<string>();
+  return phones
+    .map((p) => (isRetiredPhone(p.tel) || isRetiredPhone(p.display) ? { ...current, label: p.label || current.label } : p))
+    .filter((p) => {
+      const key = normal(p.tel || p.display);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 }

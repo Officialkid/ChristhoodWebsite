@@ -65,7 +65,7 @@ export async function getSettings(): Promise<SiteSettings> {
   const s = defaultSettings;
   return {
     fellowship: { ...s.fellowship, ...d.fellowship },
-    contact: { phones: activePhones(d.contact?.phones ?? []).length ? activePhones(d.contact?.phones ?? []) : s.contact.phones, email: activeContactEmail(d.contact?.email ?? s.contact.email, s.contact.email) },
+    contact: { phones: d.contact?.phones?.length ? activePhones(d.contact.phones, s.contact.phones[0]) : s.contact.phones, email: activeContactEmail(d.contact?.email ?? s.contact.email, s.contact.email) },
     giving: { ...s.giving, ...d.giving },
     hero: { ...s.hero, ...d.hero },
     verse: { ...s.verse, ...d.verse },
