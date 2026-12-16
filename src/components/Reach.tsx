@@ -24,8 +24,10 @@ export function ReachAction({ kind, line, look = "button", children, className =
   const Icon = kind === "call" ? Phone : MessageCircle;
   const word = kind === "call" ? "Call" : "WhatsApp";
   const withIcon = look === "button" || look === "button-light";
+  // The spoken name must start with the words on the button (WCAG 2.5.3), then say which line it is.
+  const shown = typeof children === "string" ? children : word;
   return (
-    <button type="button" onClick={() => reachOut(kind, line.token)} aria-label={`${kind === "call" ? "Call" : "Message on WhatsApp"}: ${line.label}`} className={`${looks[look]} ${className}`}>
+    <button type="button" onClick={() => reachOut(kind, line.token)} aria-label={`${shown}: ${line.label}`} className={`${looks[look]} ${className}`}>
       {withIcon && <Icon className="size-4 shrink-0" aria-hidden />}
       {children ?? word}
     </button>
