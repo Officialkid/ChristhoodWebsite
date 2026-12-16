@@ -1,3 +1,4 @@
+import { activeContactEmail } from "@/lib/contact-email";
 import "server-only";
 import nodemailer from "nodemailer";
 import { site } from "@/content/site";
@@ -75,7 +76,7 @@ export async function welcomeEmail(to: string, firstName: string, settings: Site
     await transport.sendMail({
       from: SMTP_FROM ?? SMTP_USER,
       to,
-      replyTo: process.env.PROTOCOL_EMAIL?.trim() || settings.contact.email,
+      replyTo: activeContactEmail(process.env.PROTOCOL_EMAIL) || activeContactEmail(settings.contact.email) || undefined,
       subject: "Welcome to Christhood Ministries",
       text: [
         `Dear ${firstName},`,

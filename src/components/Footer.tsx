@@ -1,3 +1,4 @@
+import { activeContactEmail } from "@/lib/contact-email";
 import Link from "next/link";
 import Image from "next/image";
 import { Globe2 } from "lucide-react";
@@ -27,7 +28,7 @@ const link = "inline-flex min-h-11 items-center text-on-purple-muted underline-o
 const heading = "mb-1 text-[0.9rem] font-bold text-on-purple";
 
 export default function Footer({ settings }: { settings: SiteSettings }) {
-  const protocolEmail = process.env.PROTOCOL_EMAIL?.trim();
+  const protocolEmail = activeContactEmail(process.env.PROTOCOL_EMAIL);
   const gatheringUpcoming = finalGatheringIsUpcoming(settings.fellowship);
 
   return (
@@ -80,7 +81,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
             <p className="mt-1 text-on-purple-muted">{settings.fellowship.address}</p>
             <ul className="mt-1 flex flex-wrap gap-x-5">
               {settings.contact.phones.map((phone) => <li key={phone.tel}><a href={`tel:${phone.tel}`} className={link}>{phone.display}</a></li>)}
-              <li><a href={`mailto:${settings.contact.email}`} className={`${link} break-all`}>{settings.contact.email}</a></li>
+              {settings.contact.email && <li><a href={`mailto:${settings.contact.email}`} className={`${link} break-all`}>{settings.contact.email}</a></li>}
               {protocolEmail && <li><a href={`mailto:${protocolEmail}`} className={link}>Email Protocol</a></li>}
             </ul>
           </address>

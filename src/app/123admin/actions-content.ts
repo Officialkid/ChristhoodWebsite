@@ -1,5 +1,7 @@
 "use server";
 
+import { activeContactEmail } from "@/lib/contact-email";
+import { isRetiredPhone } from "@/lib/contact-phone";
 import { z } from "zod";
 import { requirePerm, requireUser, log, newId } from "@/lib/auth";
 import { canEditEvent, can, eventDepartments } from "@/lib/rbac";
@@ -262,7 +264,8 @@ export async function saveSettings(_p: Result, fd: FormData): Promise<Result> {
     if (!time.test(text(fd, "start", 5))) errors.start = "Use 24-hour time, like 15:00.";
     if (!time.test(text(fd, "end", 5))) errors.end = "Use 24-hour time, like 18:30.";
     const email = text(fd, "email", 120);
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) errors.email = "Enter a valid email address.";
+    if (email && (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !activeContactEmail(email))) errors.email = "Enter a working email address or leave this blank.";
+    [1, 2, 3].forEach((n) => { if (isRetiredPhone(text(fd, `phone${n}`, 30))) errors[`phone${n}`] = "This number is no longer used. Enter a church number."; });
     if (Object.keys(errors).length) return bad("Please fix the highlighted answers.", errors);
     const phones = [1, 2, 3]
       .map((n) => ({ label: text(fd, `phoneLabel${n}`, 40), display: text(fd, `phone${n}`, 30) }))
