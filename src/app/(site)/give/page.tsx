@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ReachLines } from "@/components/Reach";
+import { reachLines } from "@/lib/reach";
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
 import { CopyButton } from "@/components/Interactive";
@@ -49,7 +51,10 @@ export default async function GivePage() {
                 <div className="flex flex-wrap items-baseline justify-between gap-3 py-4"><dt className="text-muted">Account number</dt><dd className="break-all text-xl font-bold">{giving.account}</dd></div>
               </dl>
             </section>
-            <p className="text-muted">Giving another way, or a question about a gift? Call <a className="font-semibold text-purple underline underline-offset-4" href={`tel:${contact.phones[0]?.tel}`}>{contact.phones[0]?.display}</a>{contact.email && <> or write to <a className="break-all font-semibold text-purple underline underline-offset-4" href={`mailto:${contact.email}`}>{contact.email}</a></>}.</p>
+            <div className="text-muted">
+              <p>Giving another way, or a question about a gift? Call or message us{contact.email && <>, or write to <a className="break-all font-semibold text-purple underline underline-offset-4" href={`mailto:${contact.email}`}>{contact.email}</a></>}.</p>
+              <ReachLines lines={reachLines(contact.phones)} className="mt-4" />
+            </div>
           </div>
         </div>
       </Section>

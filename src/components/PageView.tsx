@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ReachLines } from "./Reach";
+import { reachLines, reachToken } from "@/lib/reach";
 import PageHero from "./PageHero";
 import Blocks from "./Blocks";
 import CareDesk from "./CareDesk";
@@ -35,7 +37,7 @@ export default function PageView({ page, section, siblings, settings }: Props) {
 
       <Blocks blocks={page.blocks} />
 
-      {CARE_PAGES.has(page.slug) && <CareDesk whatsapp={site.whatsapp} email={settings.contact.email} />}
+      {CARE_PAGES.has(page.slug) && <CareDesk whatsapp={{ prayer: reachToken(site.whatsapp.prayer), counselling: reachToken(site.whatsapp.counselling) }} email={settings.contact.email} />}
 
       <Section tone="deep" tight>
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -54,7 +56,8 @@ export default function PageView({ page, section, siblings, settings }: Props) {
             </Link>
           </nav>
         )}
-        <p className="mt-5 text-on-purple-muted">Questions about {page.title}? Call <a className="font-semibold text-on-purple underline underline-offset-4" href={`tel:${settings.contact.phones[0]?.tel}`}>{settings.contact.phones[0]?.display}</a> or <Link className="font-semibold text-on-purple underline underline-offset-4" href="/#visit">plan a visit</Link>.</p>
+        <p className="mt-5 text-on-purple-muted">Questions about {page.title}? Call or message us below, or <Link className="font-semibold text-on-purple underline underline-offset-4" href="/#visit">plan a visit</Link>.</p>
+        <ReachLines lines={reachLines(settings.contact.phones)} tone="dark" className="mt-4" />
       </Section>
     </>
   );

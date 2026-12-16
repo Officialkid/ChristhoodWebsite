@@ -1,5 +1,7 @@
 import { activeContactEmail } from "@/lib/contact-email";
 import Link from "next/link";
+import { ReachLines } from "@/components/Reach";
+import { reachLines } from "@/lib/reach";
 import Image from "next/image";
 import { Globe2 } from "lucide-react";
 import { site } from "@/content/site";
@@ -79,8 +81,8 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
             <h2 className={heading}>Visit us</h2>
             <p className="text-on-purple-muted">{gatheringUpcoming ? `Final gathering · 14 November, ${settings.fellowship.display}` : "We plan to meet again in January"}</p>
             <p className="mt-1 text-on-purple-muted">{settings.fellowship.address}</p>
-            <ul className="mt-1 flex flex-wrap gap-x-5">
-              {settings.contact.phones.map((phone) => <li key={phone.tel}><a href={`tel:${phone.tel}`} className={link}>{phone.display}</a></li>)}
+            <ReachLines lines={reachLines(settings.contact.phones)} tone="dark" className="mt-3" />
+            <ul className="mt-3 flex flex-wrap gap-x-5">
               {settings.contact.email && <li><a href={`mailto:${settings.contact.email}`} className={`${link} break-all`}>{settings.contact.email}</a></li>}
               {protocolEmail && <li><a href={`mailto:${protocolEmail}`} className={link}>Email Protocol</a></li>}
             </ul>

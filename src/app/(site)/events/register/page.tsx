@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { reachToken } from "@/lib/reach";
 import PageHero from "@/components/PageHero";
 import CampRegistration, { type Camp } from "@/components/CampRegistration";
 import { site } from "@/content/site";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 // Same sign-up numbers the team already uses.
-const numbers = { camper: site.whatsapp.camps, facilitator: "254732364434", sponsor: "254768738506" };
+const numbers = { camper: reachToken(site.whatsapp.camps), facilitator: reachToken("254732364434"), sponsor: reachToken(site.whatsapp.prayer) };
 const facilitatorRoles = ["Matron", "Serving", "Teaching", "Games", "Morning Devotion", "Nurse", "Counselling", "Board Games Master", "Creative Night Support", "Media Team", "Shopping", "Meal Preparation", "Dorms In Charge"];
 
 export default async function CampRegistrationPage() {

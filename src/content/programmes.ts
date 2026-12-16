@@ -203,7 +203,7 @@ export const programmes: PageDoc[] = [
       },
       {
         type: "cards", title: "Join BRANCH Mentorship", intro: "The BRANCH Mentorship Program is a vital initiative that addresses the challenges faced by young adults during a critical stage in their lives. With your participation and support, we can equip them with the tools they need to succeed academically, personally, and spiritually.", items: [
-          c("Maureen", "+254 768 738 506"),
+          c("Maureen", "Call or WhatsApp her with the buttons on the Visit page."),
           c("Lydiah", "0725 968 973"),
         ],
       },

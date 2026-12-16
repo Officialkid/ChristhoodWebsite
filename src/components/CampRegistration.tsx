@@ -2,12 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, MessageCircle, Minus, Plus } from "lucide-react";
+import { reachOut } from "@/components/Reach";
 
 export type Camp = { id: string; title: string; ages: string; fee: number };
 type Role = "camper" | "facilitator" | "sponsor";
 type Props = {
   camps: Camp[];
-  /** WhatsApp numbers (digits only) that receive each kind of registration. */
+  /** WhatsApp numbers that receive each kind of registration, as tokens from `reachToken` (never readable digits). */
   numbers: Record<Role, string>;
   depositKes: number;
   facilitatorRoles: string[];
@@ -289,14 +290,13 @@ export default function CampRegistration({ camps, numbers, depositKes, facilitat
             <p className="text-muted">This opens WhatsApp with your registration written out. Press send there to complete it.</p>
             <pre className="whitespace-pre-wrap rounded-sm bg-paper-2 p-5 font-sans text-[0.95rem] leading-relaxed text-ink">{message}</pre>
             {role === "camper" && <p className="text-sm text-muted">A deposit of {kes(depositKes)} is required within 14 days to hold the place.</p>}
-            <a
-              href={`https://wa.me/${numbers[role]}?text=${encodeURIComponent(message)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-14 items-center justify-center gap-3 rounded-sm bg-purple px-7 font-semibold text-on-purple transition hover:bg-purple-deep"
+            <button
+              type="button"
+              onClick={() => reachOut("whatsapp", numbers[role], message)}
+              className="inline-flex min-h-14 cursor-pointer items-center justify-center gap-3 rounded-sm bg-purple px-7 font-semibold text-on-purple transition hover:bg-purple-deep"
             >
               <MessageCircle className="size-5" aria-hidden /> Send on WhatsApp
-            </a>
+            </button>
           </div>
         )}
 

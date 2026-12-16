@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { HandHeart, HeartHandshake, MessageCircle, Mail } from "lucide-react";
+import { reachOut } from "@/components/Reach";
 
+/** `whatsapp` holds tokens from `reachToken`, not readable numbers. */
 type Props = { whatsapp: { prayer: string; counselling: string }; email: string };
 
 const field = "mt-2 w-full rounded-sm border border-rule bg-paper px-4 py-3 text-ink placeholder:text-muted/70 focus:border-purple focus:outline-none focus:ring-2 focus:ring-purple";
@@ -67,7 +69,7 @@ export default function CareDesk({ whatsapp, email }: Props) {
                 <Link href="/prayer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-gold px-6 font-semibold text-ink hover:bg-gold-hover"><HandHeart className="size-4" aria-hidden /> Open the prayer form</Link>
                 <Link href="/prayer?type=thanksgiving" className="inline-flex min-h-12 items-center justify-center rounded-sm border border-ink/35 px-6 font-semibold hover:bg-ink hover:text-paper">Share a thanksgiving</Link>
               </div>
-              <p className="text-sm text-muted">Prefer WhatsApp? <a className="font-semibold text-purple underline underline-offset-4" href={`https://wa.me/${whatsapp.prayer}`} target="_blank" rel="noopener noreferrer">Message us directly</a>.</p>
+              <p className="text-sm text-muted">Prefer WhatsApp? <button type="button" onClick={() => reachOut("whatsapp", whatsapp.prayer)} className="cursor-pointer font-semibold text-purple underline underline-offset-4">Message us directly</button>.</p>
             </div>
           ) : (
           <form className="mt-6 grid gap-5" onSubmit={(e) => e.preventDefault()}>
@@ -115,15 +117,14 @@ export default function CareDesk({ whatsapp, email }: Props) {
               <textarea className={`${field} min-h-32`} value={v.message} onChange={set("message")} placeholder="Write here" />
             </label>
             <div className={email ? "grid gap-3 sm:grid-cols-2" : "grid gap-3"}>
-              <a
-                aria-disabled={!ready}
-                href={ready ? `https://wa.me/${phone}?text=${encodeURIComponent(body)}` : undefined}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-sm px-5 font-semibold transition ${ready ? "bg-purple text-on-purple hover:bg-purple-deep" : "pointer-events-none bg-paper-2 text-muted"}`}
+              <button
+                type="button"
+                disabled={!ready}
+                onClick={() => ready && reachOut("whatsapp", phone, body)}
+                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-sm px-5 font-semibold transition ${ready ? "cursor-pointer bg-purple text-on-purple hover:bg-purple-deep" : "pointer-events-none bg-paper-2 text-muted"}`}
               >
                 <MessageCircle className="size-4" aria-hidden /> Send on WhatsApp
-              </a>
+              </button>
               {email && <a
                 aria-disabled={!ready}
                 href={ready ? `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` : undefined}

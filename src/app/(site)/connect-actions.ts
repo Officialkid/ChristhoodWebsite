@@ -26,7 +26,7 @@ const phoneOk = (v: string) => /^\+?[\d\s().-]{7,20}$/.test(v) && v.replace(/\D/
 const trapped = (fd: FormData) => Boolean(clean(fd.get("website"))) || Number(fd.get("elapsedMs") ?? 0) < 2500;
 const busy = async () => (await store.hit(`form:${await clientKey()}`, 3600)) > 12;
 const fail = (message: string): FormState => ({ ok: false, message });
-const couldNotSave = fail(`We could not save that just now. Please call or WhatsApp us on 0${site.whatsapp.prayer.replace(/^254/, "")} and we will help.`);
+const couldNotSave = fail(`We could not save that just now. Please use the Call or WhatsApp buttons at the bottom of this page and we will help.`);
 
 /* ---------- prayer and thanksgiving ---------- */
 export async function submitPrayer(_prev: FormState, fd: FormData): Promise<FormState> {

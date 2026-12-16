@@ -1,5 +1,7 @@
 import { activeContactEmail } from "@/lib/contact-email";
 import type { Metadata } from "next";
+import { ReachLines } from "@/components/Reach";
+import { reachLines } from "@/lib/reach";
 import Link from "next/link";
 import { CalendarDays, Clock, DoorOpen, HandHeart, Mail, MapPin, Phone } from "lucide-react";
 import PageHero from "@/components/PageHero";
@@ -42,10 +44,10 @@ export default async function VisitPage() {
               <div><dt className="flex items-center gap-3 text-[0.9rem] font-semibold text-muted"><CalendarDays className="size-5 shrink-0 text-purple" aria-hidden />When</dt><dd className="pl-8 text-xl font-bold">{finalGatheringUpcoming ? "This Saturday, 14 November · final gathering of 2026" : "We plan to meet again in January"}</dd></div>
               {finalGatheringUpcoming && <div><dt className="flex items-center gap-3 text-[0.9rem] font-semibold text-muted"><Clock className="size-5 shrink-0 text-purple" aria-hidden />Time</dt><dd className="pl-8 text-xl font-bold">{f.display}</dd></div>}
               <div><dt className="flex items-center gap-3 text-[0.9rem] font-semibold text-muted"><MapPin className="size-5 shrink-0 text-purple" aria-hidden />Where</dt><dd className="pl-8 text-xl font-bold">{f.address}</dd></div>
-              <div><dt className="flex items-center gap-3 text-[0.9rem] font-semibold text-muted"><Phone className="size-5 shrink-0 text-purple" aria-hidden />Questions</dt><dd className="flex flex-wrap gap-x-6 pl-8 text-xl font-bold">{contact.phones.map((p) => <a key={p.tel} href={`tel:${p.tel}`} className="inline-flex min-h-11 items-center text-purple underline underline-offset-4">{p.display}</a>)}</dd></div>
+              <div><dt className="flex items-center gap-3 text-[0.9rem] font-semibold text-muted"><Phone className="size-5 shrink-0 text-purple" aria-hidden />Questions</dt><dd className="pl-8"><ReachLines lines={reachLines(contact.phones)} /></dd></div>
               {protocolEmail && <div><dt className="flex items-center gap-3 text-[0.9rem] font-semibold text-muted"><Mail className="size-5 shrink-0 text-purple" aria-hidden />Email the Protocol team</dt><dd className="pl-8 text-xl font-bold"><a href={`mailto:${protocolEmail}`} className="inline-flex min-h-11 items-center break-all text-purple underline underline-offset-4">{protocolEmail}</a></dd></div>}
-              {!finalGatheringUpcoming && <p className="pl-8 text-muted">The exact January date will be shared when it is confirmed.</p>}
             </dl>
+            {!finalGatheringUpcoming && <p className="mt-6 pl-8 text-muted">The exact January date will be shared when it is confirmed.</p>}
           </Reveal>
           <Reveal delay={0.08}>
             <h2 className="t-h2">How we welcome you</h2>
