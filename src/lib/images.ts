@@ -30,19 +30,22 @@ export function resolvePhoto(src: string) {
     const address = full.toString();
     const small = address.replace(marker, marker + "c_limit,w_720,q_auto,f_auto/");
     const medium = address.replace(marker, marker + "c_limit,w_1200,q_auto,f_auto/");
-    return { full: address, medium, small, w, h, blur: undefined as string | undefined };
+    const mid = address.replace(marker, marker + "c_limit,w_960,q_auto,f_auto/");
+    return { full: address, medium, mid: mid as string | undefined, small, w, h, blur: undefined as string | undefined };
   }
   // A picture the team uploaded: a small copy sits beside the full one with "-sm" before the extension.
   if (/^https?:\/\//.test(src) || src.startsWith("/media/")) {
     const small = src.replace(/\.webp$/, "-sm.webp");
     const medium = src.replace(/\.webp$/, "-md.webp");
-    return { full: src, medium, small, w: 1800, h: 1200, blur: undefined as string | undefined };
+    // Earlier uploads have no 960 copy, so none is offered for them.
+    return { full: src, medium, mid: undefined as string | undefined, small, w: 1800, h: 1200, blur: undefined as string | undefined };
   }
-  if (src.startsWith("/")) return { full: src, medium: src, small: src, w: 1600, h: 1000, blur: undefined as string | undefined };
+  if (src.startsWith("/")) return { full: src, medium: src, mid: undefined as string | undefined, small: src, w: 1600, h: 1000, blur: undefined as string | undefined };
   const info = images[src];
   return {
     full: `/img/${src}.webp`,
     medium: `/img/${src}-md.webp`,
+    mid: `/img/${src}-960.webp` as string | undefined,
     small: `/img/${src}-sm.webp`,
     w: info?.w ?? 1600,
     h: info?.h ?? 1000,

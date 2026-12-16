@@ -3,7 +3,7 @@
 // writes web-sized copies to public/img and a lookup table to src/content/images.json.
 import fs from "node:fs/promises";
 import path from "node:path";
-import { preparePhoto } from "../src/lib/enhance";
+import { preparePhoto, MID_WIDTH } from "../src/lib/enhance";
 
 const SOURCES = [path.resolve("legacy/image"), path.resolve("assets/photos")];
 const OUT = path.resolve("public/img");
@@ -22,6 +22,22 @@ const isGraphic = (file: string) => /\.png$/i.test(file) || /(program|breakfast|
 
 await fs.mkdir(OUT, { recursive: true });
 await fs.mkdir(path.dirname(MANIFEST), { recursive: true });
+
+// ONLY_MID=1 adds the 960 copy beside photos that are already prepared. It reads each finished full-size file
+// and changes nothing else, so every existing picture stays byte for byte the same.
+if (process.env.ONLY_MID === "1") {
+  const sharp = (await import("sharp")).default;
+  const names = (await fs.readdir(OUT)).filter((f) => f.endsWith(".webp") && !/-(sm|md|960)\.webp$/.test(f));
+  let added = 0;
+  for (const f of names) {
+    const target = path.join(OUT, f.replace(/\.webp$/, "-960.webp"));
+    if (await fs.stat(target).then(() => true, () => false)) continue;
+    await fs.writeFile(target, await sharp(path.join(OUT, f)).resize({ width: MID_WIDTH, withoutEnlargement: true }).webp({ quality: 75 }).toBuffer());
+    added++;
+  }
+  console.log(`${added} copies of ${MID_WIDTH}px added next to ${names.length} photos`);
+  process.exit(0);
+}
 
 const only = process.env.ONLY_NEW === "1";
 const existing: Record<string, { w: number; h: number; blur: string; from: string }> = only ? JSON.parse(await fs.readFile(MANIFEST, "utf8").catch(() => "{}")) : {};
@@ -45,6 +61,7 @@ async function one(file: string) {
   await fs.writeFile(path.join(OUT, `${slug}.webp`), p.full);
   await fs.writeFile(path.join(OUT, `${slug}-md.webp`), p.medium);
   await fs.writeFile(path.join(OUT, `${slug}-sm.webp`), p.small);
+  await fs.writeFile(path.join(OUT, `${slug}-960.webp`), p.mid);
   manifest[slug] = { w: p.w, h: p.h, blur: p.blur, from: file };
   console.log(`${slug}: ${p.note}`);
 }

@@ -26,7 +26,7 @@ function SocialMark({ name }: { name: string }) {
   }
 }
 
-const link = "inline-flex min-h-11 items-center text-on-purple-muted underline-offset-4 hover:text-on-purple hover:underline";
+const link = "inline-flex min-h-11 min-w-11 items-center text-on-purple-muted underline-offset-4 hover:text-on-purple hover:underline";
 const heading = "mb-1 text-[0.9rem] font-bold text-on-purple";
 
 export default function Footer({ settings }: { settings: SiteSettings }) {

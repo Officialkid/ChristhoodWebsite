@@ -13,6 +13,8 @@ export type EnhanceLevel = "off" | "natural" | "strong";
 export type PreparedPhoto = {
   full: Buffer;
   medium: Buffer;
+  /** In between small and medium (960 wide), so phones that need a little more than 720 do not download the 1200 one. */
+  mid: Buffer;
   small: Buffer;
   w: number;
   h: number;
@@ -29,6 +31,9 @@ type Options = {
   /** A flyer, poster or logo: only the sharper enlargement is applied, never tone changes. */
   graphic?: boolean;
 };
+
+/** Width of the in-between copy kept beside the 720, 1200 and 1800 ones. */
+export const MID_WIDTH = 960;
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
@@ -89,11 +94,13 @@ export async function preparePhoto(source: Buffer | string, level: EnhanceLevel 
   }
   const medium = await sharp(full.data).resize({ width: mediumWidth, withoutEnlargement: true }).webp({ quality: 76 }).toBuffer();
   const small = await sharp(full.data).resize({ width: smallWidth, withoutEnlargement: true }).webp({ quality: 74 }).toBuffer();
+  const mid = await sharp(full.data).resize({ width: MID_WIDTH, withoutEnlargement: true }).webp({ quality: 75 }).toBuffer();
   const tiny = await sharp(full.data).resize({ width: 16 }).webp({ quality: 40 }).toBuffer();
 
   return {
     full: full.data,
     medium,
+    mid,
     small,
     w: full.info.width,
     h: full.info.height,

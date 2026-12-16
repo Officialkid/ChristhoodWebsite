@@ -69,7 +69,7 @@ export default function CareDesk({ whatsapp, email }: Props) {
                 <Link href="/prayer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-sm bg-gold px-6 font-semibold text-ink hover:bg-gold-hover"><HandHeart className="size-4" aria-hidden /> Open the prayer form</Link>
                 <Link href="/prayer?type=thanksgiving" className="inline-flex min-h-12 items-center justify-center rounded-sm border border-ink/35 px-6 font-semibold hover:bg-ink hover:text-paper">Share a thanksgiving</Link>
               </div>
-              <p className="text-sm text-muted">Prefer WhatsApp? <button type="button" onClick={() => reachOut("whatsapp", whatsapp.prayer)} className="cursor-pointer font-semibold text-purple underline underline-offset-4">Message us directly</button>.</p>
+              <p className="text-sm text-muted">Prefer WhatsApp? <button type="button" onClick={() => reachOut("whatsapp", whatsapp.prayer)} className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-purple underline underline-offset-4">Message us directly</button>.</p>
             </div>
           ) : (
           <form className="mt-6 grid gap-5" onSubmit={(e) => e.preventDefault()}>

@@ -31,9 +31,9 @@ export default async function PageHero({ title, tagline, image: imageProp, focus
           {crumbs.length > 0 && (
             <nav aria-label="Breadcrumb">
               <ol className="flex flex-wrap items-center gap-x-2 text-[0.9rem] text-muted">
-                <li><Link href="/" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-purple hover:underline">Home</Link></li>
+                <li><Link href="/" className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:text-purple hover:underline">Home</Link></li>
                 {crumbs.map((c) => (
-                  <li key={c.label} className="flex items-center gap-2"><span aria-hidden>/</span>{c.href ? <Link href={c.href} className="inline-flex min-h-11 items-center underline-offset-4 hover:text-purple hover:underline">{c.label}</Link> : <span aria-current="page" className="text-ink">{c.label}</span>}</li>
+                  <li key={c.label} className="flex items-center gap-2"><span aria-hidden>/</span>{c.href ? <Link href={c.href} className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:text-purple hover:underline">{c.label}</Link> : <span aria-current="page" className="text-ink">{c.label}</span>}</li>
                 ))}
               </ol>
             </nav>
