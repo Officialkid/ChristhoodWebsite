@@ -50,7 +50,7 @@ export const defaultSettings: SiteSettings = {
       { label: "Main line", display: "+254 768 738 506", tel: "+254768738506" },
       { label: "Second line", display: "+254 712 284 711", tel: "+254712284711" },
     ],
-    email: "christhoodministries01@gmail.com",
+    email: "christhoodministriesofficial@gmail.com",
   },
   giving: { bank: "Cooperative Bank", paybill: "400200", account: "01103743154200" },
   hero: {

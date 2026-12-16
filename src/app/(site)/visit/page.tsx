@@ -1,3 +1,4 @@
+import { activeContactEmail } from "@/lib/contact-email";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarDays, Clock, DoorOpen, HandHeart, Mail, MapPin, Phone } from "lucide-react";
@@ -23,7 +24,7 @@ const steps = [
 export default async function VisitPage() {
   const { fellowship: f, contact } = await getSettings();
   const finalGatheringUpcoming = finalGatheringIsUpcoming(f);
-  const protocolEmail = process.env.PROTOCOL_EMAIL?.trim();
+  const protocolEmail = activeContactEmail(process.env.PROTOCOL_EMAIL);
   return (
     <>
       <PageHero

@@ -63,7 +63,7 @@ export default async function HumanitarianPage() {
           <div>
             <h2 className="t-h2">Be part of the story</h2>
             <ul className="mt-6 border-t border-on-purple/25">{h.involve.map((i) => <li key={i} className="border-b border-on-purple/25 py-4 text-xl">{i}</li>)}</ul>
-            <div className="mt-8 flex flex-wrap gap-3"><Button href="/give">Donate now</Button><Button href={`mailto:${contact.email}?subject=${encodeURIComponent("Humanitarian wing")}`} variant="outline-light" arrow={false}>Send a message</Button></div>
+            <div className="mt-8 flex flex-wrap gap-3"><Button href="/give">Donate now</Button>{contact.email ? <Button href={`mailto:${contact.email}?subject=${encodeURIComponent("Humanitarian wing")}`} variant="outline-light" arrow={false}>Send a message</Button> : contact.phones[0] ? <Button href={`tel:${contact.phones[0].tel}`} variant="outline-light" arrow={false}>Call the church</Button> : null}</div>
           </div>
         </div>
       </Section>

@@ -158,7 +158,7 @@ export default async function CampsPage() {
           <LifeBuoy className="mt-1 size-5 shrink-0 text-purple" aria-hidden />
           <div>
             <p><strong className="text-ink">Questions about camp?</strong> Call or WhatsApp the camp office on <a className="font-semibold text-purple underline underline-offset-4" href={`https://wa.me/${site.whatsapp.camps}`}>{call}</a>.</p>
-            <p className="mt-2">You can also call {contact.phones.map((p, i) => <span key={p.tel}>{i > 0 && " or "}<a className="font-semibold text-purple underline underline-offset-4" href={`tel:${p.tel}`}>{p.display}</a></span>)}, or write to <a className="font-semibold text-purple underline underline-offset-4 [overflow-wrap:anywhere]" href={`mailto:${contact.email}`}>{contact.email}</a>.</p>
+            <p className="mt-2">You can also call {contact.phones.map((p, i) => <span key={p.tel}>{i > 0 && " or "}<a className="font-semibold text-purple underline underline-offset-4" href={`tel:${p.tel}`}>{p.display}</a></span>)}{contact.email && <>, or write to <a className="font-semibold text-purple underline underline-offset-4 [overflow-wrap:anywhere]" href={`mailto:${contact.email}`}>{contact.email}</a></>}.</p>
             <p className="mt-2">Already applied, or came before? <Link href="/family" className="font-semibold text-purple underline underline-offset-4">Open your family page</Link>.</p>
           </div>
         </div>

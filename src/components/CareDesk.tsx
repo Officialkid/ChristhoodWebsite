@@ -114,7 +114,7 @@ export default function CareDesk({ whatsapp, email }: Props) {
               {isPrayer ? "Your prayer request or praise report *" : "A few words about what you are facing *"}
               <textarea className={`${field} min-h-32`} value={v.message} onChange={set("message")} placeholder="Write here" />
             </label>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className={email ? "grid gap-3 sm:grid-cols-2" : "grid gap-3"}>
               <a
                 aria-disabled={!ready}
                 href={ready ? `https://wa.me/${phone}?text=${encodeURIComponent(body)}` : undefined}
@@ -124,15 +124,15 @@ export default function CareDesk({ whatsapp, email }: Props) {
               >
                 <MessageCircle className="size-4" aria-hidden /> Send on WhatsApp
               </a>
-              <a
+              {email && <a
                 aria-disabled={!ready}
                 href={ready ? `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` : undefined}
                 className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-sm border px-5 font-semibold transition ${ready ? "border-ink/35 text-purple hover:bg-purple hover:text-on-purple" : "pointer-events-none border-transparent bg-paper-2 text-muted"}`}
               >
                 <Mail className="size-4" aria-hidden /> Send by email
-              </a>
+              </a>}
             </div>
-            <p className="text-xs text-muted">Pressing send opens WhatsApp or your email app with your message ready. We do not keep anything you type here.</p>
+            <p className="text-xs text-muted">{email ? "Pressing send opens WhatsApp or your email app with your message ready." : "Pressing send opens WhatsApp with your message ready."} We do not keep anything you type here.</p>
           </form>
           )}
           </div>
