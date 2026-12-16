@@ -283,7 +283,7 @@ export default async function HomeView({ studio = false }: { studio?: boolean })
               <dl className="mt-10 grid gap-6">
                 <div><dt className="font-semibold text-muted">When</dt><dd className="mt-1 text-xl font-bold">{finalGatheringIsUpcoming(f, now) ? `Saturday, 14 November · final gathering of 2026 · ${f.display}` : "We plan to meet again in January"}</dd></div>
                 <div><dt className="font-semibold text-muted">Where</dt><dd className="mt-1 text-xl font-bold">{f.address}</dd></div>
-                <div><dt className="font-semibold text-muted">Questions?</dt><dd className="mt-1 flex flex-wrap gap-x-6 text-xl font-bold">{contact.phones.map((p) => <a key={p.tel} href={`tel:${p.tel}`} className="inline-flex min-h-11 items-center text-purple underline underline-offset-4">{p.display}</a>)}</dd><dd className="mt-1 break-all text-muted">{contact.email}</dd></div>
+                <div><dt className="font-semibold text-muted">Questions?</dt><dd className="mt-1 flex flex-wrap gap-x-6 text-xl font-bold">{contact.phones.map((p) => <a key={p.tel} href={`tel:${p.tel}`} className="inline-flex min-h-11 items-center text-purple underline underline-offset-4">{p.display}</a>)}</dd>{contact.email && <dd className="mt-1 break-all text-muted">{contact.email}</dd>}</div>
               </dl>
               <div className="mt-8 flex flex-wrap gap-3"><Button href="/visit" variant="purple">Plan your visit</Button><Button href={site.mapsLink} external variant="outline">Get directions</Button><Button href={`tel:${contact.phones[0]?.tel}`} variant="outline" arrow={false}>Call now</Button></div>
             </div>

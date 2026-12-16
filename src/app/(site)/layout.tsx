@@ -27,7 +27,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     url: site.url,
     logo: `${site.url}/logo.png`,
     telephone: settings.contact.phones[0]?.tel,
-    email: settings.contact.email,
+    ...(settings.contact.email ? { email: settings.contact.email } : {}),
     address: { "@type": "PostalAddress", streetAddress: settings.fellowship.address, addressLocality: "Nairobi", addressCountry: "KE" },
     sameAs: site.socials.map((s) => s.href),
   };

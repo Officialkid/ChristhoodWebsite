@@ -148,7 +148,7 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
             <TextField name={`phone${n}`} label={`Phone ${n} number`} optional={n > 1} type="tel" defaultValue={phones[n - 1]?.display} error={n === 1 ? errors.phone1 : undefined} maxLength={30} />
           </div>
         ))}
-        <TextField name="email" label="Email" type="email" defaultValue={settings.contact.email} error={errors.email} maxLength={120} />
+        <TextField name="email" label="Public email (optional)" type="email" defaultValue={settings.contact.email} error={errors.email} maxLength={120} />
       </fieldset>
       <fieldset className="grid gap-6">
         <legend className="mb-1 text-xl font-bold">Giving</legend>
